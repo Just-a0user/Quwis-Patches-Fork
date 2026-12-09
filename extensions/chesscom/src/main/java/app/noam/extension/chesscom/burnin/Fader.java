@@ -29,8 +29,9 @@ final class Fader {
 
     private static final Pattern TIME = Pattern.compile("\\s*\\d{1,2}:\\d{2}(:\\d{2})?([.,]\\d)?\\s*");
     private static final String[] CLOCK_NAMES = {"clock", "timer"};
+    private static final String[] CAPTURED_NAMES = {"captur"};
     private static final String[] KEEP_NAMES = {
-        "clock", "timer", "captur", "material", "offer", "rematch", "snackbar", "popup", "banner",
+        "clock", "timer", "offer", "rematch", "snackbar", "popup", "banner",
         "gameover", "game_over", "dialog", "challenge", "prompt", "chatmessage", "chat_message", "bubble",
     };
     /** How long a button takes to fade again after its time visible. */
@@ -47,8 +48,7 @@ final class Fader {
 
     /** One step: gives every still view under {@code root} the alpha it has at {@code now}. */
     void tick(View root, long now, long fadeMillis) {
-        if (hasClock(root)) walk(root, now, fadeMillis);
-        else restore();
+        walk(root, now, fadeMillis);
     }
 
     /** A finger went down: the faded view under it shows again for a while. */
@@ -128,8 +128,18 @@ final class Fader {
 
     private static boolean keeps(View view) {
         Object tag = view.getTag();
-        return KEEP.equals(tag) || SOFT.equals(tag) || view instanceof ArrowsButton || isBoard(view)
-            || view.getClass().getName().contains("ComposeView") || isTime(view) || named(view, KEEP_NAMES);
+        if (KEEP.equals(tag) || SOFT.equals(tag) || view instanceof ArrowsButton || isBoard(view)
+                || view.getClass().getName().contains("ComposeView") || isTime(view)) {
+            return true;
+        }
+        // A name only counts on something small: a big container called after its snackbar or
+        // banner would otherwise keep the whole screen.
+        if (view instanceof ViewGroup
+                && view.getHeight() > view.getResources().getDisplayMetrics().heightPixels / 4) {
+            return false;
+        }
+        return named(view, KEEP_NAMES)
+            || named(view, CAPTURED_NAMES) && !BurnInSettings.on(BurnInSettings.HIDE_CAPTURED);
     }
 
     private static boolean containsKept(ViewGroup group) {
@@ -141,7 +151,7 @@ final class Fader {
         return false;
     }
 
-    private static boolean hasClock(View view) {
+    static boolean hasClock(View view) {
         if (view.getVisibility() != View.VISIBLE) return false;
         if (isTime(view) || named(view, CLOCK_NAMES)) return true;
         if (view instanceof ViewGroup) {
@@ -151,10 +161,14 @@ final class Fader {
         return false;
     }
 
-    private static boolean isTime(View view) {
+    static boolean isTime(View view) {
         if (!(view instanceof TextView)) return false;
         CharSequence text = ((TextView) view).getText();
         return text != null && TIME.matcher(text).matches();
+    }
+
+    static boolean isClockNamed(View view) {
+        return named(view, CLOCK_NAMES);
     }
 
     /** Whether the view's class or id name has one of these words. */

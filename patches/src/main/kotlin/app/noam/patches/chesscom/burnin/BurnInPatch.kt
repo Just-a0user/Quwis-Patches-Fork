@@ -10,7 +10,7 @@ import app.noam.patches.chesscom.shared.markFeaturePatched
 @Suppress("unused")
 val burnInPatch = bytecodePatch(
     name = "Burn-in protection",
-    description = "In online games, still parts of the screen fade out, the board colours change " +
+    description = "In online games, pass and play and finished games, still parts of the screen fade out, the board colours change " +
         "slowly and Arrows and Clear get soft coloured edges. In Quwi's Patches → Burn-in protection.",
 ) {
     compatibleWith(Constants.COMPATIBILITY)

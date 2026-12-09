@@ -505,8 +505,12 @@ public final class SettingsScreen extends ContextWrapper {
         list.addView(header("Fading"));
         LinearLayout fading = card();
         list.addView(fading, cardParams());
-        fading.addView(burnInSwitch("Fade still parts", "Clocks, board and captured pieces stay.",
+        fading.addView(burnInSwitch("Fade still parts", "Clocks and board stay.",
             BurnInSettings.FADE));
+        fading.addView(divider(16));
+        fading.addView(burnInSwitch("Remove clock boxes", "Only the time stays.", BurnInSettings.CLOCK_BOXES));
+        fading.addView(divider(16));
+        fading.addView(burnInSwitch("Fade captured pieces too", null, BurnInSettings.HIDE_CAPTURED));
         fading.addView(divider(16));
         fading.addView(slider("Invisible after", BurnInSettings.FADE_SECONDS, 1, 60, " s"));
         fading.addView(divider(16));
@@ -565,7 +569,7 @@ public final class SettingsScreen extends ContextWrapper {
                 clipboard.setPrimaryClip(android.content.ClipData.newPlainText("chess.com layout", layout));
                 Utils.toast("Copied");
             }));
-        list.addView(caption("Works in online games. It slows burn-in down but cannot rule it out."));
+        list.addView(caption("Works in online games, pass and play and your finished games. It slows burn-in down but cannot rule it out."));
     }
 
     private View burnInSwitch(String title, String summary, String key) {

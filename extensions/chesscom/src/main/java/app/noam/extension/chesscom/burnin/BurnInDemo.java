@@ -150,11 +150,11 @@ public final class BurnInDemo {
         LinearLayout texts = column(activity);
         texts.addView(text(activity, name, 15));
         TextView taken = text(activity, captured, 15);
-        taken.setTag(Fader.KEEP);
+        if (!BurnInSettings.on(BurnInSettings.HIDE_CAPTURED)) taken.setTag(Fader.KEEP);
         texts.addView(taken);
         row.addView(texts, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         TextView clock = text(activity, time, 20);
-        clock.setBackgroundColor(0xFF1B1B1B);
+        if (!BurnInSettings.on(BurnInSettings.CLOCK_BOXES)) clock.setBackgroundColor(0xFF4A4A4A);
         clock.setPadding(Utils.dp(16), Utils.dp(8), Utils.dp(16), Utils.dp(8));
         row.addView(clock);
         return row;

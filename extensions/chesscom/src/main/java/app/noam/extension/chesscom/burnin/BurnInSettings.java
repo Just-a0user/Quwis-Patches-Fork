@@ -11,6 +11,8 @@ public final class BurnInSettings {
     public static final String BOARD = "burn_in_board";
     public static final String SOFT_ARROWS = "burn_in_soft_arrows";
     public static final String SHADES = "burn_in_shades";
+    public static final String CLOCK_BOXES = "burn_in_clock_boxes";
+    public static final String HIDE_CAPTURED = "burn_in_hide_captured";
 
     public static final String FADE_SECONDS = "burn_in_fade_seconds";
     public static final String REVEAL_SECONDS = "burn_in_reveal_seconds";
@@ -32,10 +34,10 @@ public final class BurnInSettings {
         return Features.burnInPatched() && Features.isEnabled(Features.BURN_IN);
     }
 
-    /** One of the page's switches; all on by default except shades. */
+    /** One of the page's switches; all on by default except shades and hiding captured pieces. */
     public static boolean on(String key) {
         SharedPreferences preferences = Features.preferences();
-        boolean fallback = !SHADES.equals(key);
+        boolean fallback = !SHADES.equals(key) && !HIDE_CAPTURED.equals(key);
         return preferences == null ? fallback : preferences.getBoolean(key, fallback);
     }
 

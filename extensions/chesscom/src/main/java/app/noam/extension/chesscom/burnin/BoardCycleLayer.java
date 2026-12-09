@@ -28,7 +28,7 @@ final class BoardCycleLayer extends View {
     @Override
     protected void onDraw(Canvas canvas) {
         boolean active = BurnInSettings.enabled() && BurnInSettings.on(BurnInSettings.BOARD)
-            && BurnIn.isOnlineGame(getRootView());
+            && BurnIn.isGame(getRootView());
         if (active) {
             float size = BoardViews.squareSize(board, pieceView);
             if (size > 0) {
