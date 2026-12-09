@@ -18,6 +18,7 @@ import app.noam.extension.chesscom.Features;
 import app.noam.extension.chesscom.Utils;
 import app.noam.extension.chesscom.board.Board;
 import app.noam.extension.chesscom.board.BoardViews;
+import app.noam.extension.chesscom.burnin.BurnIn;
 import app.noam.extension.chesscom.stockfish.Analysis;
 
 /**
@@ -95,7 +96,7 @@ public final class Arrows {
 
     /** The marks layers carry Stockfish's arrows and eval bar too. */
     private static boolean layersWanted() {
-        return enabled() || Analysis.enabled();
+        return enabled() || Analysis.enabled() || Features.burnInPatched();
     }
 
     /** The newer (v2) board, once built: its piece view gets the marks layers. */
@@ -152,6 +153,8 @@ public final class Arrows {
             marks.layers.add(new WeakReference<>(squares));
             marks.layers.add(new WeakReference<>(arrows));
             MARKS.put(board, marks);
+            // Added last at the bottom, so that it lies under the marked squares.
+            BurnIn.attachBoard(pieceView, board);
         } catch (Throwable throwable) {
             Utils.logError("Arrow layers failed", throwable);
         }

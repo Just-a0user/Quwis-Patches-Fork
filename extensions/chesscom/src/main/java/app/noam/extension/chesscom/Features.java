@@ -32,6 +32,7 @@ public final class Features {
     public static final String GREAT_MOVES = "great_moves";
     public static final String DISCORD = "discord";
     public static final String LOGS = "logs";
+    public static final String BURN_IN = "burn_in";
 
     public static final String PAGE_HOME = "home";
     public static final String PAGE_TABS = "tabs";
@@ -46,6 +47,7 @@ public final class Features {
     public static final String PAGE_GREAT_MOVES = "great_moves";
     public static final String PAGE_DISCORD = "discord";
     public static final String PAGE_LOGS = "logs";
+    public static final String PAGE_BURN_IN = "burn_in";
     /** The screens shown the first time the patched app opens. */
     public static final String PAGE_WELCOME = "welcome";
 
@@ -98,6 +100,9 @@ public final class Features {
         new Feature(AMOLED, "Look", "glyph_circle_fill_contrast", "AMOLED black",
             "Pure black instead of dark grey.",
             null, Features::amoledPatched),
+        new Feature(BURN_IN, "Look", "glyph_circle_fill_contrast", "Burn-in protection",
+            "Fading buttons and changing board colours.",
+            PAGE_BURN_IN, Features::burnInPatched),
         new Feature(ACCENT, "Look", "glyph_element_droplet", "Accent color",
             "In place of chess.com's green.",
             PAGE_ACCENT, Features::accentPatched),
@@ -185,6 +190,7 @@ public final class Features {
     public static boolean discordPatched() { return false; }
     public static boolean crashPatched() { return false; }
     public static boolean logsPatched() { return false; }
+    public static boolean burnInPatched() { return false; }
 
     public static List<Feature> patched() {
         List<Feature> list = new ArrayList<>();

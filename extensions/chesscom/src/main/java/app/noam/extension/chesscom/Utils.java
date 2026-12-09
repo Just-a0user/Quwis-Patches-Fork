@@ -16,6 +16,7 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
+import app.noam.extension.chesscom.burnin.BurnIn;
 import app.noam.extension.chesscom.crash.CrashHandler;
 import app.noam.extension.chesscom.discord.DiscordPresence;
 import app.noam.extension.chesscom.logs.AppLog;
@@ -179,6 +180,7 @@ public final class Utils {
         public void onActivityResumed(Activity activity) {
             resumedActivity = new WeakReference<>(activity);
             Welcome.onScreenShown(activity);
+            BurnIn.onActivityResumed(activity);
             try {
                 DiscordPresence.onActivityResumed(activity);
             } catch (Throwable throwable) {
@@ -188,6 +190,7 @@ public final class Utils {
 
         @Override
         public void onActivityPaused(Activity activity) {
+            BurnIn.onActivityPaused(activity);
             if (resumedActivity.get() == activity) resumedActivity = new WeakReference<>(null);
         }
 

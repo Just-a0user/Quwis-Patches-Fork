@@ -50,6 +50,9 @@ import app.noam.extension.chesscom.Features;
 import app.noam.extension.chesscom.Utils;
 import app.noam.extension.chesscom.arcade.ArcadePreview;
 import app.noam.extension.chesscom.board.BoardColors;
+import app.noam.extension.chesscom.burnin.BurnIn;
+import app.noam.extension.chesscom.burnin.BurnInDemo;
+import app.noam.extension.chesscom.burnin.BurnInSettings;
 import app.noam.extension.chesscom.discord.DiscordAuth;
 import app.noam.extension.chesscom.discord.DiscordPresence;
 import app.noam.extension.chesscom.discord.DiscordSettings;
@@ -222,6 +225,7 @@ public final class SettingsScreen extends ContextWrapper {
         if (Features.PAGE_GREAT_MOVES.equals(page)) return "Great and Brilliant moves";
         if (Features.PAGE_DISCORD.equals(page)) return "Discord Rich Presence";
         if (Features.PAGE_LOGS.equals(page)) return "App logs";
+        if (Features.PAGE_BURN_IN.equals(page)) return "Burn-in protection";
         if (Features.PAGE_WELCOME.equals(page)) return "Welcome";
         return TITLE;
     }
@@ -269,6 +273,7 @@ public final class SettingsScreen extends ContextWrapper {
         else if (Features.PAGE_GREAT_MOVES.equals(page)) renderGreatMoves();
         else if (Features.PAGE_DISCORD.equals(page)) renderDiscord();
         else if (Features.PAGE_LOGS.equals(page)) renderLogs();
+        else if (Features.PAGE_BURN_IN.equals(page)) renderBurnIn();
         else if (Features.PAGE_WELCOME.equals(page)) renderWelcome();
         else renderMain();
     }
@@ -489,6 +494,113 @@ public final class SettingsScreen extends ContextWrapper {
         custom.addView(divider(56));
         custom.addView(colorRow("Dark squares", dark, color -> BoardColors.set(color, BoardColors.light())));
         list.addView(caption("Every board uses these colours while Board colors is on."));
+    }
+
+    private void renderBurnIn() {
+        LinearLayout tools = card();
+        list.addView(tools, cardParams(16));
+        tools.addView(actionRow("Open demo", "A made-up online game with your settings.",
+            () -> BurnInDemo.show(activity())));
+
+        list.addView(header("Fading"));
+        LinearLayout fading = card();
+        list.addView(fading, cardParams());
+        fading.addView(burnInSwitch("Fade still parts", "Clocks, board and captured pieces stay.",
+            BurnInSettings.FADE));
+        fading.addView(divider(16));
+        fading.addView(slider("Invisible after", BurnInSettings.FADE_SECONDS, 1, 60, " s"));
+        fading.addView(divider(16));
+        fading.addView(slider("A tapped button stays for", BurnInSettings.REVEAL_SECONDS, 1, 30, " s"));
+
+        list.addView(header("Board colors"));
+        LinearLayout board = card();
+        list.addView(board, cardParams());
+        board.addView(burnInSwitch("Change board colors", null, BurnInSettings.BOARD));
+        board.addView(divider(16));
+        board.addView(burnInSwitch("Arrows and Clear", "Soft edges in the board's colour.",
+            BurnInSettings.SOFT_ARROWS));
+        board.addView(divider(16));
+        board.addView(slider("Next color every", BurnInSettings.CYCLE_SECONDS, 5, 120, " s"));
+        board.addView(divider(16));
+        board.addView(slider("Strength", BurnInSettings.STRENGTH, 30, 90, " %"));
+        board.addView(divider(16));
+        board.addView(slider("Brightness", BurnInSettings.BRIGHTNESS, 30, 100, " %"));
+        board.addView(divider(16));
+        board.addView(burnInSwitch("Shades of one color", "Instead of your own three colors.",
+            BurnInSettings.SHADES));
+
+        boolean shades = BurnInSettings.on(BurnInSettings.SHADES);
+        LinearLayout colors = card();
+        list.addView(colors, cardParams(12));
+        if (shades) {
+            colors.addView(colorRow("Dark squares", BurnInSettings.base(true),
+                color -> BurnInSettings.setBase(true, color)));
+            colors.addView(divider(56));
+            colors.addView(colorRow("Light squares", BurnInSettings.base(false),
+                color -> BurnInSettings.setBase(false, color)));
+            colors.addView(divider(16));
+            colors.addView(slider("How far the shades go", BurnInSettings.SHADE_RANGE, 4, 40, ""));
+        } else {
+            for (int i = 0; i < BurnInSettings.COLORS * 2; i++) {
+                boolean dark = i < BurnInSettings.COLORS;
+                int index = i % BurnInSettings.COLORS;
+                if (i > 0) colors.addView(divider(56));
+                colors.addView(colorRow((dark ? "Dark squares " : "Light squares ") + (index + 1),
+                    BurnInSettings.color(dark, index), color -> BurnInSettings.setColor(dark, index, color)));
+            }
+        }
+
+        list.addView(header("Help"));
+        LinearLayout help = card();
+        list.addView(help, cardParams());
+        help.addView(actionRow("Copy screen layout", "After a game, if something fades wrongly. No names or messages.",
+            () -> {
+                String layout = BurnIn.lastScreen();
+                if (layout.isEmpty()) {
+                    Utils.toast("Open a game first");
+                    return;
+                }
+                android.content.ClipboardManager clipboard =
+                    (android.content.ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                clipboard.setPrimaryClip(android.content.ClipData.newPlainText("chess.com layout", layout));
+                Utils.toast("Copied");
+            }));
+        list.addView(caption("Works in online games. It slows burn-in down but cannot rule it out."));
+    }
+
+    private View burnInSwitch(String title, String summary, String key) {
+        return switchRow(title, summary, BurnInSettings.on(key), checked -> {
+            Features.setEnabled(key, checked);
+            if (BurnInSettings.SHADES.equals(key)) render();
+        });
+    }
+
+    private View slider(String title, String key, int min, int max, String unit) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.VERTICAL);
+        row.setPadding(dp(16), dp(12), dp(16), dp(10));
+        int value = BurnInSettings.number(key);
+        TextView label = text(title + ": " + value + unit, 16, TEXT);
+        row.addView(label);
+        SeekBar bar = new SeekBar(this);
+        bar.setMax(max - min);
+        bar.setProgress(value - min);
+        bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                if (!fromUser) return;
+                BurnInSettings.setNumber(key, min + progress);
+                label.setText(title + ": " + (min + progress) + unit);
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar seekBar) {}
+
+            @Override
+            public void onStopTrackingTouch(SeekBar seekBar) {}
+        });
+        row.addView(bar);
+        return row;
     }
 
     private void renderArcade() {
