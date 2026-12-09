@@ -66,7 +66,7 @@ public final class BurnInDemo {
 
         LinearLayout extras = row(activity);
         extras.setTag(Fader.KEEP);
-        TextView offer = button(activity, "Show draw offer");
+        TextView offer = button(activity, "Draw offer and chat");
         offer.setOnClickListener(view -> prompt.setVisibility(
             prompt.getVisibility() == View.VISIBLE ? View.INVISIBLE : View.VISIBLE));
         TextView fast = button(activity, "Speed 1x");
